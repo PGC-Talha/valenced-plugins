@@ -1,6 +1,9 @@
 import { getModules } from "@valenced/modules/finders";
 import { withProps } from "@valenced/modules/finders/filters";
 import { before } from "@valenced/patcher";
+import { Design } from "@valenced/discord/design";
+import Page from "@valenced/components/Page";
+import type { PluginApi } from "@valenced/plugins/types";
 
 type Settings = {
   autoUwu: boolean; intensity: number; protectMarvelRivals: boolean;
@@ -17,6 +20,61 @@ const DEFAULTS: Settings = {
 };
 
 let settingsCache: Partial<Settings> | undefined;
+
+const { Stack, TableRowGroup, TableSwitchRow, Text, TextInput, Slider } = Design;
+
+function UwuifierSettings({ api }: { api: PluginApi<{ jsonStorage: Settings }> }) {
+  const stored = api.jsonStorage.use();
+  const settings = { ...DEFAULTS, ...(stored ?? {}) };
+  const update = (patch: Partial<Settings>) => { void api.jsonStorage.set(patch); };
+
+  const percentSlider = (label: string, value: number, onChange: (value: number) => void) => (
+    <Stack spacing={6} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+      <Stack direction="horizontal" justify="space-between">
+        <Text variant="text-md/medium">{label}</Text>
+        <Text variant="text-md/medium" color="text-subtle">{Math.round(value)}%</Text>
+      </Stack>
+      <Slider minimumValue={0} maximumValue={100} step={1} value={value} onValueChange={onChange} />
+    </Stack>
+  );
+
+  return (
+    <Page spacing={0}>
+      <Stack spacing={16} style={{ paddingBottom: 32 }}>
+        <TableRowGroup title="General">
+          <TableSwitchRow label="Automatically uwuify outgoing messages" value={settings.autoUwu} onValueChange={autoUwu => update({ autoUwu })} />
+          <TableSwitchRow label="Protect Marvel Rivals terms" subLabel="Heroes, ranks, and game terms stay unchanged." value={settings.protectMarvelRivals} onValueChange={protectMarvelRivals => update({ protectMarvelRivals })} />
+          <TableSwitchRow label="Protect common words and slang" subLabel="Avoids awkward replacements such as 'well' and 'lol'." value={settings.protectCommonWords} onValueChange={protectCommonWords => update({ protectCommonWords })} />
+        </TableRowGroup>
+        <TableRowGroup title="Style">
+          <Stack spacing={6} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+            <Stack direction="horizontal" justify="space-between">
+              <Text variant="text-md/medium">UwU intensity</Text>
+              <Text variant="text-md/medium" color="text-subtle">{settings.intensity}</Text>
+            </Stack>
+            <Slider minimumValue={1} maximumValue={3} step={1} value={settings.intensity} onValueChange={intensity => update({ intensity })} />
+          </Stack>
+          <TableSwitchRow label="Add a suffix" value={settings.addSuffix} onValueChange={addSuffix => update({ addSuffix })} />
+          {percentSlider("Suffix chance", settings.suffixChance, suffixChance => update({ suffixChance }))}
+          {percentSlider("Double suffix chance", settings.doubleSuffixChance, doubleSuffixChance => update({ doubleSuffixChance }))}
+          <TableSwitchRow label="Add an action prefix" value={settings.addPrefix} onValueChange={addPrefix => update({ addPrefix })} />
+          {percentSlider("Prefix chance", settings.prefixChance, prefixChance => update({ prefixChance }))}
+          {percentSlider("Stutter chance", settings.stutterChance, stutterChance => update({ stutterChance }))}
+        </TableRowGroup>
+        <TableRowGroup title="Custom words">
+          <Stack spacing={8} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+            <TextInput label="Protected words" value={settings.protectedWords} onChange={protectedWords => update({ protectedWords })} placeholder="word, phrase, another word" />
+            <Text color="text-subtle" variant="text-sm/normal">Comma-separated words or phrases that should remain unchanged.</Text>
+            <TextInput label="Custom swaps" value={settings.customSwaps} onChange={customSwaps => update({ customSwaps })} placeholder="marvel=marbel, rivals=ribals" />
+            <Text color="text-subtle" variant="text-sm/normal">Comma-separated fixed replacements in from=to format.</Text>
+            <TextInput label="Custom suffixes" value={settings.customSuffixes} onChange={customSuffixes => update({ customSuffixes })} placeholder="uwu, :3, nya~" />
+            <Text color="text-subtle" variant="text-sm/normal">Extra suffixes added to the built-in choices.</Text>
+          </Stack>
+        </TableRowGroup>
+      </Stack>
+    </Page>
+  );
+}
 function getSetting<K extends keyof Settings>(key: K): Settings[K] {
   const value = settingsCache?.[key];
   return value === undefined || value === null ? DEFAULTS[key] : value as Settings[K];
@@ -138,9 +196,11 @@ function decorate(text: string) {
 }
 
 export default plugin<{ jsonStorage: Settings }>({
+  SettingsComponent: UwuifierSettings,
   jsonStorage: { default: DEFAULTS, load: true },
   start({ cleanup, jsonStorage }) {
-    settingsCache = jsonStorage.cache;
+    settingsCache = jsonStorage.cache as Partial<Settings> | undefined;
+    cleanup(jsonStorage.subscribe(() => { settingsCache = jsonStorage.cache as Partial<Settings> | undefined; }));
     cleanup(() => { settingsCache = undefined; });
     cleanup(getModules(withProps("sendMessage", "editMessage"), mod => {
       cleanup(before(mod, "sendMessage", args => {
