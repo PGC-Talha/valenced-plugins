@@ -53,13 +53,13 @@ const MARVEL_RIVALS = [
   "angela", "daredevil", "iron fist", "rogue",
 ];
 const PROTECT_PATTERNS = [
-  /```[\\s\\S]*?```/g, /`[^`\\n]+`/g, /https?:\\/\\/\\S+/g,
-  /<(?:@[!&]?|#|a?:\\w+:)\\d+>/g, /:\\w+:/g,
+  /```[\s\S]*?```/g, /`[^`\n]+`/g, /https?:\/\/\S+/g,
+  /<(?:@[!&]?|#|a?:\w+:)\d+>/g, /:\w+:/g,
 ];
 const DEFAULT_SWAPS: [string, string][] = [["marvel", "marbel"], ["rivals", "ribals"]];
 const chance = (percent: number) => Math.random() * 100 < percent;
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")")");
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const csv = (s: string) => s.split(",").map(x => x.trim()).filter(Boolean);
 
 function swapsMap() {
@@ -87,7 +87,7 @@ function wordsRegex() {
 }
 function protect(text: string) {
   const saved: string[] = [];
-  const stash = (m: string) => `\\uE000${saved.push(m) - 1}\\uE001`;
+  const stash = (m: string) => `\uE000${saved.push(m) - 1}\uE001`;
   for (const re of PROTECT_PATTERNS) text = text.replace(re, stash);
   const swaps = swapsMap();
   const swapBody = [...swaps.keys()].sort((a, b) => b.length - a.length).map(escapeRegex).join("|");
@@ -96,17 +96,17 @@ function protect(text: string) {
   if (bool("protectCommonWords")) text = text.replace(SLANG, stash);
   const words = wordsRegex();
   if (words) text = text.replace(words, stash);
-  return { text, restore: (s: string) => s.replace(/\\uE000(\\d+)\\uE001/g, (_, i) => saved[Number(i)]) };
+  return { text, restore: (s: string) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => saved[Number(i)]) };
 }
 function uwuOnce(s: string) {
   return s.replace(/[rl]/g, "w").replace(/[RL]/g, "W")
     .replace(/n([aeiou])/g, "ny$1").replace(/N([aeiou])/g, "Ny$1").replace(/N([AEIOU])/g, "NY$1")
     .replace(/ove/g, "uv").replace(/OVE/g, "UV")
-    .replace(/!+/g, " uwu!").replace(/\\?+/g, " owo?")
-    .replace(/\\bthe\\b/gi, "da").replace(/\\byou\\b/gi, "u")
-    .replace(/\\bare\\b/gi, "awe").replace(/\\bthis\\b/gi, "dis")
-    .replace(/\\bthat\\b/gi, "dat").replace(/\\blove\\b/gi, "wuv")
-    .replace(/\\breally\\b/gi, "weawwy");
+    .replace(/!+/g, " uwu!").replace(/\?+/g, " owo?")
+    .replace(/\bthe\b/gi, "da").replace(/\byou\b/gi, "u")
+    .replace(/\bare\b/gi, "awe").replace(/\bthis\b/gi, "dis")
+    .replace(/\bthat\b/gi, "dat").replace(/\blove\b/gi, "wuv")
+    .replace(/\breally\b/gi, "weawwy");
 }
 function uwuify(s: string, intensity: number) {
   const n = Math.max(1, Math.min(3, Math.round(intensity) || 1));
@@ -116,7 +116,7 @@ function uwuify(s: string, intensity: number) {
 function stutter(s: string) {
   const p = num("stutterChance") / 100;
   if (!p) return s;
-  return s.replace(/\\b([bcdfghjklmnpqrstvwxyz])/gi, (m, c) =>
+  return s.replace(/\b([bcdfghjklmnpqrstvwxyz])/gi, (m, c) =>
     Math.random() < p ? `${c}-${c}${c.toLowerCase()}` : m);
 }
 function hasNothingToSay(text: string) {
