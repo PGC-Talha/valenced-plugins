@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": "you.uwuifier",
+  "name": "Uwuifier",
+  "description": "Uwuifies outgoing messages while protecting code, links, mentions, emotes, and selected words.",
+  "author": "you",
+  "version": "1.0.1",
+  "dependencies": {
+    "valenced.api": {
+      "version": ">=1"
+    },
+    "discord": {
+      "version": "*"
+    }
+  },
+  "settings": [
+    {
+      "key": "autoUwu",
+      "type": "switch",
+      "label": "Auto-uwuify outgoing messages",
+      "default": true
+    },
+    {
+      "key": "intensity",
+      "type": "number",
+      "label": "UwU intensity (1 = mild, 3 = maximum)",
+      "default": 1
+    },
+    {
+      "key": "protectMarvelRivals",
+      "type": "switch",
+      "label": "Don't uwuify Marvel Rivals words",
+      "default": true
+    },
+    {
+      "key": "protectCommonWords",
+      "type": "switch",
+      "label": "Don't uwuify common words and slang",
+      "default": true
+    },
+    {
+      "key": "protectedWords",
+      "type": "text",
+      "label": "Extra words to leave alone (comma separated)",
+      "default": ""
+    },
+    {
+      "key": "customSwaps",
+      "type": "text",
+      "label": "Fixed swaps, e.g. marvel=marbel, rivals=ribals",
+      "default": ""
+    },
+    {
+      "key": "addSuffix",
+      "type": "switch",
+      "label": "End messages with a cute suffix",
+      "default": true
+    },
+    {
+      "key": "suffixChance",
+      "type": "number",
+      "label": "Suffix chance (0-100 %)",
+      "default": 100
+    },
+    {
+      "key": "doubleSuffixChance",
+      "type": "number",
+      "label": "Second suffix chance (0-100 %)",
+      "default": 10
+    },
+    {
+      "key": "addPrefix",
+      "type": "switch",
+      "label": "Sometimes start with an action prefix",
+      "default": false
+    },
+    {
+      "key": "prefixChance",
+      "type": "number",
+      "label": "Prefix chance (0-100 %)",
+      "default": 15
+    },
+    {
+      "key": "stutterChance",
+      "type": "number",
+      "label": "Stutter chance (0-100 %)",
+      "default": 10
+    },
+    {
+      "key": "customSuffixes",
+      "type": "text",
+      "label": "Extra suffixes (comma separated)",
+      "default": ""
+    }
+  ],
+  "dist": {
+    "script": "index.js"
+  }
+}
