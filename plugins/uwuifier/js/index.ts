@@ -59,7 +59,7 @@ const PROTECT_PATTERNS = [
 const DEFAULT_SWAPS: [string, string][] = [["marvel", "marbel"], ["rivals", "ribals"]];
 const chance = (percent: number) => Math.random() * 100 < percent;
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\s.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")")");
 const csv = (s: string) => s.split(",").map(x => x.trim()).filter(Boolean);
 
 function swapsMap() {
