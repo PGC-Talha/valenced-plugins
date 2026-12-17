@@ -21,9 +21,8 @@ const DEFAULTS: Settings = {
 
 let settingsCache: Partial<Settings> | undefined;
 
-const { Stack, TableRowGroup, TableSwitchRow, Text, TextInput, Slider } = Design;
-
 function UwuifierSettings({ api }: { api: PluginApi<{ jsonStorage: Settings }> }) {
+  const { Stack, TableRowGroup, TableSwitchRow, Text, TextInput, Slider } = Design;
   const stored = api.jsonStorage.use();
   const settings = { ...DEFAULTS, ...(stored ?? {}) };
   const update = (patch: Partial<Settings>) => { void api.jsonStorage.set(patch); };
