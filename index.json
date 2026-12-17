@@ -8,13 +8,26 @@
       "description": "Uwuifies outgoing messages while protecting code, links, mentions, emotes, and selected words.",
       "author": "you",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.1": {
           "url": "https://pgc-talha.github.io/valenced-plugins/pool/you.uwuifier@1.0.1.zip",
           "sha256": "a00262adc6f3fb59b3c74944142c010bbc0047ffd70f96a5629f813126f18d7a",
           "size": 3669,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://pgc-talha.github.io/valenced-plugins/pool/you.uwuifier@1.0.2.zip",
+          "sha256": "413224599fc0708ccb56c1db17fadab2fb41d69be3ac343f7c1beb7dd5b92644",
+          "size": 4663,
           "dependencies": {
             "valenced.api": {
               "version": ">=1"
